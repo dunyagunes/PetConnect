@@ -1,0 +1,507 @@
+.vt-banner h1 {
+  margin: 13px 0 9px;
+}
+.vt-heading,
+.vt-actions,
+.vt-live,
+.vt-soon,
+.vt-clinic,
+.vt-rating,
+.vt-who,
+.vt-who h2,
+.vt-link,
+.vt-date-tools,
+.vt-date-tools form,
+.vt-date-tools a,
+.vt-date-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.vt-heading,
+.vt-date-tools,
+.vt-link {
+  justify-content: space-between;
+}
+.vt-heading,
+.vt-date-tools,
+.vt-actions {
+  flex-wrap: wrap;
+}
+.vt-heading {
+  gap: 14px;
+}
+.vt-search {
+  grid-template-columns: 1.55fr 1fr auto;
+}
+.vt-search button {
+  grid-column: auto;
+}
+.vt-live {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  gap: 5px;
+}
+.vt-grid,
+.vt-detail,
+.vt-visits {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.vt-card,
+.vt-visit {
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 24px;
+  padding: clamp(19px, 2vw, 28px);
+  min-width: 0;
+  box-shadow: 0 6px 20px #233c3407;
+  overflow-wrap: anywhere;
+}
+.vt-card {
+  display: flex;
+  flex-direction: column;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+.vt-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px #233c3414;
+  border-color: var(--brand);
+}
+.vt-who {
+  gap: 16px;
+}
+.vt-who h2 {
+  font-size: 21px;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  gap: 7px;
+}
+.vt-initials {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 21px;
+  background: #deeee5;
+  color: #275640;
+  font: bold 23px var(--font-serif);
+  letter-spacing: -0.06em;
+}
+.vt-card:nth-child(3n + 2) .vt-initials {
+  background: #fae6cd;
+  color: #884824;
+}
+.vt-card:nth-child(3n + 3) .vt-initials {
+  background: #e1ecef;
+  color: #2a565e;
+}
+.vt-who p,
+.vt-clinic p,
+.vt-hint,
+.vt-empty {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 500;
+}
+.vt-who p,
+.vt-clinic p {
+  margin-top: 4px;
+}
+.vt-rating,
+.vt-soon,
+.vt-link {
+  font-size: 14px;
+  font-weight: 700;
+}
+.vt-rating {
+  color: var(--muted-foreground);
+  gap: 6px;
+}
+.vt-card > .vt-rating,
+.vt-bio > .vt-rating {
+  margin-top: 18px;
+}
+.vt-rating svg {
+  color: #d99443;
+}
+.vt-clinic,
+.vt-line,
+.vt-review {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.vt-clinic {
+  font-weight: 800;
+  align-items: start;
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+.vt-clinic > svg,
+.vt-soon svg,
+.vt-date-label svg {
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.vt-soon {
+  margin-top: auto;
+}
+.vt-link {
+  background: var(--muted);
+  color: var(--primary);
+  margin-top: 20px;
+  border-radius: 16px;
+  padding: 14px 17px;
+}
+.vt-card:hover .vt-link {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.vt-detail {
+  align-items: start;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+.vt-detail h2 {
+  font-size: 25px;
+}
+.vt-bio .vt-initials {
+  width: 76px;
+  font-size: 30px;
+}
+.vt-bio .vt-who h2 {
+  font-size: 25px;
+}
+.vt-text {
+  font-size: 15px;
+  white-space: pre-line;
+  line-height: 1.75;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.vt-hours {
+  margin-top: 17px;
+  font-size: 14px;
+}
+.vt-hours > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.vt-hours dt {
+  color: var(--muted-foreground);
+}
+.vt-hours dd {
+  font-weight: 700;
+}
+.vt-book {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.vt-date-tools {
+  margin: 22px 0;
+  gap: 12px;
+}
+.vt-date-tools form {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  gap: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+.vt-date-tools input,
+.vt-date-tools button,
+.vt-date-tools a {
+  padding: 10px 11px;
+  font-size: 14px;
+  min-width: 0;
+  font-weight: 700;
+}
+.vt-date-tools a {
+  border-radius: 13px;
+  background: var(--muted);
+  height: 42px;
+  justify-content: center;
+}
+.vt-date-tools a svg {
+  width: 18px;
+}
+.vt-date-tools button,
+.vt-date-tools a:hover,
+.vt-date-tools a[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.vt-week {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.vt-week :is(button, a) {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 12px 2px;
+  font-size: 13px;
+  font-weight: 650;
+  transition: background 0.18s;
+}
+.vt-week :is(button, a):hover {
+  border-color: var(--primary);
+}
+.vt-week b {
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.vt-week i {
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  background: var(--border);
+}
+.vt-week i.on {
+  background: var(--primary);
+}
+.vt-week button[aria-pressed="true"],
+.vt-week a[aria-current] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.vt-week button[aria-pressed="true"] i.on {
+  background: var(--accent);
+}
+.vt-date-label {
+  margin: 24px 0 16px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.vt-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(106px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.vt-slots span {
+  border: 1px solid color-mix(in srgb, var(--brand) 36%, transparent);
+  border-radius: 12px;
+  text-align: center;
+  display: block;
+  padding: 11px 4px;
+  font-size: 13px;
+  font-weight: 750;
+  background: color-mix(in srgb, var(--brand) 6%, var(--background));
+  color: var(--primary);
+}
+.vt-slots label {
+  cursor: pointer;
+}
+.vt-slots label:hover span,
+.vt-slots label:has(:checked) span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.vt-slots label:has(:focus-visible) span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.vt-visits {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.vt-empty {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--muted);
+  margin: 15px 0 0;
+  text-align: center;
+}
+.vt-visit h3 {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 13px 0 3px;
+}
+.vt-badge {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 99px;
+}
+.vt-badge.requested {
+  background: #fce9cf;
+  color: #89471c;
+}
+.vt-badge.confirmed {
+  background: #daf1e4;
+  color: #28563f;
+}
+.vt-badge.completed {
+  background: #dcebf6;
+  color: #284962;
+}
+.vt-badge.rejected {
+  background: #ffe5de;
+  color: #86362b;
+}
+.vt-actions {
+  gap: 13px;
+  margin-top: 16px;
+}
+.vt-actions:empty {
+  display: none;
+}
+.vt-visit summary {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--primary);
+}
+.vt-danger summary {
+  color: #a33824;
+}
+.dark .vt-danger summary {
+  color: #ffbba8;
+}
+.vt-danger[open] summary {
+  margin-bottom: 10px;
+}
+.vt-hours-edit {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+  max-width: 600px;
+}
+.vt-hours-edit:not(:has(input:checked)) input[type="time"] {
+  opacity: 0.58;
+}
+.dashboard .vt-visit {
+  padding: 17px;
+  border-radius: 18px;
+}
+.dashboard .vt-dashboard .vt-visits {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+@media (max-width: 1040px) {
+  .vt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vt-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  }
+  .vt-book,
+  .vt-bio,
+  .vt-feedback {
+    padding: 21px;
+  }
+  .vt-week {
+    gap: 4px;
+  }
+  .vt-week :is(button, a) {
+    font-size: 11px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .vt-detail,
+  .vt-visits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vt-book {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .vt-detail {
+    max-width: 620px;
+    margin: auto;
+  }
+  .vt-bio .vt-initials {
+    width: 60px;
+    font-size: 22px;
+  }
+  .vt-hours {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+  }
+  .vt-hours > div {
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+@media (max-width: 680px) {
+  .vt-grid,
+  .vt-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vt-search label + label {
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .vt-banner h1 {
+    font-size: 32px;
+  }
+  .vt-detail h2 {
+    font-size: 21px;
+  }
+  .vt-bio .vt-who h2 {
+    font-size: 21px;
+  }
+  .vt-week b {
+    font-size: 18px;
+  }
+  .vt-week :is(button, a) {
+    padding-block: 9px;
+    gap: 3px;
+  }
+  .vt-week small {
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .vt-date-tools input {
+    font-size: 13px;
+  }
+  .vt-hours-edit {
+    gap: 5px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .vt-hours-edit label {
+    grid-column: 1/-1;
+  }
+  .vt-dashboard.panel-box,
+  .vt-settings.panel-box {
+    padding: 15px;
+  }
+  .vt-date-tools > div {
+    flex-wrap: wrap;
+  }
+  .vt-visit .vt-heading {
+    gap: 9px;
+  }
+  .vt-date-label {
+    font-size: 14px;
+  }
+  .vt-search button {
+    grid-column: 1;
+  }
+}

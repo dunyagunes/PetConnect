@@ -1,0 +1,235 @@
+/* Ortak yüzeyler ve klavye odağı */
+:root {
+  --card-radius: clamp(18px, 2.2vw, 22px);
+  --card-shadow: 0 2px 4px #193b2b04, 0 9px 26px #193b2b08;
+  --field-border: color-mix(
+    in srgb,
+    var(--muted-foreground) 73%,
+    var(--background)
+  );
+}
+.dark {
+  --card-shadow: 0 8px 24px #0002;
+}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  border-radius: 12px;
+  padding: 12px 20px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 800;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: none;
+}
+#icerik:focus {
+  outline: none;
+}
+#site-menu {
+  max-height: calc(100dvh - 81px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 22px 22px;
+}
+#site-menu .navlink {
+  padding: 4px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+#site-menu .navlink:is(:hover, [aria-current]) {
+  background: color-mix(in srgb, var(--brand) 12%, var(--background));
+}
+#site-menu .navlink::after {
+  display: none;
+}
+:is(
+  .pc-box,
+  .pc-tile,
+  .pc-disclosure,
+  .sc-card,
+  .vt-card,
+  .vt-visit,
+  .soft-card,
+  .pet-card,
+  .panel-box,
+  .ad-request,
+  .lf-item,
+  .form-card
+) {
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  min-width: 0;
+}
+.pet-image {
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+}
+.pet-card:focus-within,
+.vt-card:focus-within {
+  border-color: var(--primary);
+}
+.photo-fallback {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background: var(--muted);
+  color: var(--primary);
+}
+:where(
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  dd,
+  td,
+  summary,
+  legend,
+  label,
+  [data-slot="button"],
+  .popover a
+) {
+  overflow-wrap: anywhere;
+}
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+:where(input, select, textarea, fieldset, form, dialog) {
+  min-width: 0;
+}
+:where(input, textarea, select) {
+  accent-color: var(--primary);
+  max-width: 100%;
+}
+main
+  :is(
+    input:not([type="radio"], [type="checkbox"], [type="file"], [type="range"]),
+    textarea,
+    select
+  ):not(:focus) {
+  border-color: var(--field-border);
+}
+main :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+main :is(input, textarea, select):focus {
+  border-color: var(--primary);
+}
+:where(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible:not(.sr-only):not(#icerik) {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  scroll-margin-block: 5rem;
+}
+:is(
+    .popover,
+    .sc-nav,
+    .pc-tabs,
+    .side-panel,
+    .lf-canvas,
+    .sc-card,
+    .pet-card,
+    .pc-tile
+  )
+  :is(button, a):focus-visible,
+.lf-canvas:focus-visible {
+  outline-offset: -3px;
+}
+label:has(input[type="file"].sr-only:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+:where(button, [type="submit"]):disabled {
+  cursor: not-allowed;
+}
+dialog:modal {
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:where(
+  [data-slot="button"],
+  .heart-button,
+  .sc-reactions button,
+  .pc-tabs a,
+  .cb-tabs a
+) {
+  touch-action: manipulation;
+}
+@media (max-width: 800px) {
+  main
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="range"]
+      ),
+      textarea,
+      select
+    ) {
+    font-size: 16px;
+  }
+  .sc-nav nav,
+  .pc-tabs {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    scroll-padding-inline: 12px;
+  }
+  .sc-nav nav a,
+  .pc-tabs a,
+  .cb-tabs a {
+    min-height: 40px;
+    align-content: center;
+  }
+  .pc-pass .eyebrow {
+    font-size: 11px;
+  }
+  .sc-reactions :is(button, a) {
+    min-height: 36px;
+    min-width: 32px;
+  }
+  .site-footer a {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .hero-copy > div:has([data-slot="button"]) {
+    gap: 6px;
+  }
+  .hero-copy [data-slot="button"] {
+    min-height: 46px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .shortcuts > a {
+    font-size: 10.5px;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="button"],
+  .heart-button {
+    border: 1px solid ButtonText;
+  }
+  :focus-visible {
+    outline-color: Highlight !important;
+  }
+  [aria-current],
+  [aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}

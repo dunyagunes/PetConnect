@@ -1,0 +1,82 @@
+-- İzole topluluk senaryosu. Test veri tabanında çalıştırılır.
+begin;
+set local search_path=public,extensions;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+
+insert into auth.users(id,raw_user_meta_data)
+select ('ab800000-0000-4000-8000-00000000000'||n)::uuid,jsonb_build_object('display_name','Pati '||n) from generate_series(1,4) n;
+update profiles set role='admin' where id='ab800000-0000-4000-8000-000000000004';
+insert into posts(id,author_id,body,visibility,media_path,question,topic) values
+ ('ac800000-0000-4000-8000-000000000001','ab800000-0000-4000-8000-000000000001','Günlük not','private',null,false,'Günlük'),
+ ('ac800000-0000-4000-8000-000000000002','ab800000-0000-4000-8000-000000000001','Tüy bakımı','members','ab800000-0000-4000-8000-000000000001/ac800000-0000-4000-8000-000000000002.webm',true,'Bakım'),
+ ('ac800000-0000-4000-8000-000000000003','ab800000-0000-4000-8000-000000000001','Oyun arkadaşları','public','ab800000-0000-4000-8000-000000000001/ac800000-0000-4000-8000-000000000003.jpg',false,'Oyun');
+insert into storage.objects(bucket_id,name) select 'post-media',media_path from posts where author_id='ab800000-0000-4000-8000-000000000001' and media_path is not null;
+insert into conversations(id,creator_id,recipient_id) values('ad800000-0000-4000-8000-000000000001','ab800000-0000-4000-8000-000000000001','ab800000-0000-4000-8000-000000000002');
+select is((select count(*) from pg_class where relnamespace='public'::regnamespace and relname in ('social_blocks','saved_posts','social_versions') and relrowsecurity),3::bigint,'Ek tablolarda RLS');
+select ok(exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and tablename='social_versions'),'Değişiklik yayını etkin');
+set local role anon;
+select is((select count(*) from social_feed(p_author=>'ab800000-0000-4000-8000-000000000001')),1::bigint,'Ziyaretçi sadece açık gönderiyi okur');
+select is((select count(*) from storage.objects where name like 'ab800000-0000-4000-8000-000000000001/%'),1::bigint,'Yalnız herkese açık medya görünür');
+select throws_ok($$select * from social_replies('ac800000-0000-4000-8000-000000000003')$$,'42501',null,'Ziyaretçi yorumları okuyamaz');
+select throws_ok($$select * from social_profile('ab800000-0000-4000-8000-000000000001')$$,'42501',null,'Profil üyelere özel');
+set local role authenticated;
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000002';
+select is((select count(*) from social_feed(p_author=>'ab800000-0000-4000-8000-000000000001')),2::bigint,'Üye özel gönderiyi göremez');
+select is((select count(*) from social_feed(p_author=>'ab800000-0000-4000-8000-000000000001',p_topic=>'Bakım',p_mode=>'questions',p_term=>'Tüy',p_format=>'video')),1::bigint,'Soru, konu, metin ve video filtreleri');
+select throws_ok($$insert into posts(body,media_path) values('Deneme','ab800000-0000-4000-8000-000000000001/ac800000-0000-4000-8000-000000000003.jpg')$$,'23514',null,'Başkasının dosyası bağlanamaz');
+select throws_ok($$insert into saved_posts(post_id) values('ac800000-0000-4000-8000-000000000001')$$,'42501',null,'Özel gönderi kaydedilemez');
+with changed as (update posts set body='İzinsiz değişiklik' where id='ac800000-0000-4000-8000-000000000002' returning id)
+select is(count(*),0::bigint,'Başkasının gönderisi düzenlenemez') from changed;
+select throws_ok($$update posts set hidden=true$$,'42501',null,'Gizleme yetkisi üyede yok');
+insert into follows(following_id) values('ab800000-0000-4000-8000-000000000001');
+insert into saved_posts(post_id) values('ac800000-0000-4000-8000-000000000002');
+insert into comments(post_id,body) values('ac800000-0000-4000-8000-000000000002','Deneyimim');
+insert into likes(post_id) values('ac800000-0000-4000-8000-000000000002');
+select is((select count(*) from social_feed('following')),2::bigint,'Takip akışı');
+select is((select count(*) from social_feed('saved')),1::bigint,'Kişisel kayıtlı gönderiler');
+select is((select followers from social_profile('ab800000-0000-4000-8000-000000000001')),1::bigint,'Takipçi sayısı');
+select is((select hearts+replies from social_feed(p_id=>'ac800000-0000-4000-8000-000000000002')),2::bigint,'Beğeni ve yanıt sayılır');
+select is((select revision from social_versions where post_id='ac800000-0000-4000-8000-000000000002'),3::bigint,'İki ayrı canlı değişiklik');
+insert into reports(post_id,reason) values('ac800000-0000-4000-8000-000000000002','Test denetimi');
+select is((select count(*) from community_queue('open')),0::bigint,'Üye denetim listesini okuyamaz');
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000001';
+select is((select count(*) from notifications where kind='social'),3::bigint,'Takip, yorum ve beğeni bildirimi');
+select is((select count(*) from saved_posts),0::bigint,'Yazar kaydeden üyeyi okuyamaz');
+select is((select count(*) from social_feed(p_author=>auth.uid())),3::bigint,'Yazar kendi özel gönderisini görür');
+insert into reports(comment_id,reason) select id,'Yorum denetimi' from comments where post_id='ac800000-0000-4000-8000-000000000002';
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000004';
+select is((select count(*) from community_queue('open') where post_id='ac800000-0000-4000-8000-000000000002' or reason='Yorum denetimi'),2::bigint,'Yönetici iki şikâyeti de görür');
+update reports set status='resolved' where reason='Yorum denetimi' and comment_id is not null;
+select is((select count(*) from social_replies('ac800000-0000-4000-8000-000000000002')),0::bigint,'Kaldırılan yorum dönmez');
+update reports set status='resolved' where post_id='ac800000-0000-4000-8000-000000000002';
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000002';
+select is((select count(*) from social_feed('saved')),0::bigint,'Gizli içerik kayıtlılardan kalkar');
+select is((select count(*) from storage.objects where name like 'ab800000-0000-4000-8000-000000000001/%.webm'),0::bigint,'Denetim medya erişimini de kapatır');
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000004';
+update reports set status='dismissed' where post_id='ac800000-0000-4000-8000-000000000002';
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000002';
+select is((select count(*) from social_feed('saved')),1::bigint,'Karar geri alınabilir');
+insert into social_blocks(target_id) values('ab800000-0000-4000-8000-000000000001');
+select is((select count(*) from blocked_people()),1::bigint,'Engeller listesi');
+select is((select count(*) from follows),0::bigint,'Engel takibi kaldırır');
+select is((select count(*) from social_feed(p_author=>'ab800000-0000-4000-8000-000000000001')),0::bigint,'Engellenen yazar gizlenir');
+select is((select count(*) from storage.objects where name like 'ab800000-0000-4000-8000-000000000001/%'),0::bigint,'Engellenen yazarın medyası gizlenir');
+select throws_ok($$insert into comments(post_id,body) values('ac800000-0000-4000-8000-000000000003','Test')$$,'42501',null,'Engel varken yorum yapılamaz');
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000001';
+select is((select count(*) from social_profile('ab800000-0000-4000-8000-000000000002')),0::bigint,'Karşı taraf profili okuyamaz');
+select is((select count(*) from notifications where kind='social'),0::bigint,'Engellenen üyeyle ilgili bildirimler silinir');
+select throws_ok($$insert into follows(following_id) values('ab800000-0000-4000-8000-000000000002')$$,'42501',null,'Karşı taraf takip edemez');
+select throws_ok($$insert into messages(conversation_id,body) values('ad800000-0000-4000-8000-000000000001','Merhaba')$$,'42501',null,'Önceki konuşmaya yeni mesaj gönderilemez');
+set local request.jwt.claim.sub='ab800000-0000-4000-8000-000000000002';
+delete from social_blocks where target_id='ab800000-0000-4000-8000-000000000001';
+select is((select count(*) from social_feed('saved')),1::bigint,'Engel kaldırılınca görünürlük geri gelir');
+select throws_ok($$insert into posts(body) values('  ')$$,'23514',null,'Boş ve medyasız gönderi reddedilir');
+select throws_ok($$insert into posts(body,question,media_path) values('',true,'ab800000-0000-4000-8000-000000000002/ac800000-0000-4000-8000-000000000002.webm')$$,'23514',null,'Soru metinsiz olamaz');
+select lives_ok($$insert into posts(body,media_path) values('','ab800000-0000-4000-8000-000000000002/ac800000-0000-4000-8000-000000000002.webm')$$,'Tek başına video paylaşılabilir');
+delete from likes where post_id='ac800000-0000-4000-8000-000000000002';
+select is((select hearts from social_feed(p_id=>'ac800000-0000-4000-8000-000000000002')),0::bigint,'Beğeni geri alınabilir');
+delete from saved_posts where post_id='ac800000-0000-4000-8000-000000000002';
+select is((select count(*) from social_feed('saved')),0::bigint,'Kayıt kaldırılabilir');
+select * from finish();
+rollback;

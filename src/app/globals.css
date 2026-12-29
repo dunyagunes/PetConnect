@@ -1,0 +1,360 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+:root {
+  --background: #fffefa;
+  --foreground: #263d35;
+  --brand: #43866b;
+  --primary: #306b52;
+  --primary-foreground: #fff;
+  --cream: #f5ede1;
+  --accent: #e9ad76;
+  --muted: #f8f5ee;
+  --muted-foreground: #52665e;
+  --border: #d8ded8;
+  --hero: #faf1e3;
+}
+.dark {
+  --background: #162620;
+  --foreground: #f9f5ea;
+  --brand: #89c9a9;
+  --primary: #91d1b2;
+  --primary-foreground: #182c23;
+  --muted: #21362d;
+  --muted-foreground: #c3d0c7;
+  --border: #435b50;
+  --hero: #21362d;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-cream: var(--cream);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --font-sans: "Manrope Variable", sans-serif;
+  --font-serif: "Lora Variable", serif;
+}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 12px;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 4px;
+  }
+  h1,
+  h2 {
+    @apply font-serif font-semibold;
+    letter-spacing: -0.045em;
+    line-height: 1.17;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  }
+  h2 {
+    font-size: clamp(1.9rem, 3vw, 2.65rem);
+  }
+}
+.wrap {
+  width: min(87%, 1280px);
+  margin-inline: auto;
+}
+.navlink {
+  font-size: 14px;
+  line-height: 36px;
+  font-weight: 700;
+  position: relative;
+  transition: color 0.2s;
+}
+.navlink:is(:hover, [aria-current]) {
+  color: var(--primary);
+}
+.navlink[aria-current]:after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 26%;
+  right: 26%;
+  height: 2.5px;
+  background: var(--brand);
+  border-radius: 5px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(106deg, #fdf7ee 0%, #fcf2e3 47%, #faecd9 100%);
+}
+.hero-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(490px, 41.2vw, 635px);
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-block: 56px;
+  animation: rise 0.65s ease both;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.145em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(50px, 5.12vw, 76px);
+  margin: 22px 0 28px;
+  letter-spacing: -0.053em;
+  line-height: 1.135;
+}
+.hero em {
+  color: var(--brand);
+  font-weight: 550;
+}
+.hero em span {
+  position: relative;
+}
+.hero em svg {
+  position: absolute;
+  width: 112%;
+  left: -4%;
+  bottom: -4%;
+  transform: rotate(-2deg);
+}
+.hero-copy p {
+  max-width: min(435px, 39vw);
+  font-size: clamp(16px, 1.28vw, 19px);
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: -0.014em;
+  color: var(--muted-foreground);
+  margin-bottom: 32px;
+}
+.hero-art {
+  position: absolute;
+  width: 66%;
+  right: -10%;
+  bottom: 0;
+  z-index: 1;
+}
+.hero-art img {
+  width: 100%;
+  height: auto;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 25%, #000 94%, transparent 100%),
+    linear-gradient(transparent, #000 4%);
+  mask-composite: intersect;
+}
+.heart,
+.rays {
+  position: absolute;
+  width: 10%;
+  top: 10%;
+}
+.heart {
+  color: #579176;
+  right: 24%;
+  transform: rotate(12deg);
+}
+.rays {
+  width: 7%;
+  left: 11%;
+  top: 3%;
+  transform: rotate(-5deg);
+}
+.dark .hero {
+  background: var(--hero);
+}
+.dark .heart {
+  color: #91d1b2;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 1500px) {
+  .hero-art {
+    right: -11%;
+    width: 68%;
+  }
+  .hero-art img {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 25%, #000 82%, transparent),
+      linear-gradient(transparent, #000 5%);
+    mask-composite: intersect;
+  }
+}
+@media (max-width: 1100px) {
+  .wrap {
+    width: 90%;
+  }
+  .hero-art {
+    right: -9%;
+    width: 65%;
+  }
+  .hero-inner {
+    min-height: 440px;
+  }
+  .hero-copy p {
+    max-width: 42vw;
+  }
+  .hero-copy [data-slot="button"] {
+    font-size: 14px;
+    padding-inline: 20px;
+    height: 48px;
+  }
+}
+@media (max-width: 900px) {
+  .hero h1 {
+    font-size: 5.4vw;
+  }
+  .hero-copy {
+    padding-block: 42px;
+  }
+  .hero-art {
+    width: 67%;
+    right: -10%;
+  }
+  .hero-copy p {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .hero-copy [data-slot="button"] {
+    padding-inline: 15px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .hero-inner {
+    display: block;
+  }
+  .hero-copy {
+    text-align: center;
+    padding: 42px 0 27px;
+  }
+  .hero-copy > div {
+    justify-content: center;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 8.9vw, 55px);
+    margin: 17px auto 20px;
+  }
+  .hero-copy p {
+    max-width: 420px;
+    margin: 0 auto 23px;
+    font-size: 15px;
+  }
+  .hero-art {
+    position: relative;
+    width: min(120%, 560px);
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    margin-top: 0;
+  }
+  .hero-art img {
+    mask-image: linear-gradient(transparent, #000 5%);
+  }
+  .hero {
+    background: linear-gradient(#fdf7ee, #faecd9);
+  }
+  .hero-copy [data-slot="button"] {
+    gap: 6px;
+    padding-inline: 16px;
+    height: 46px;
+  }
+  header a[aria-label="PetConnect ana sayfa"] {
+    font-size: 21px;
+    gap: 6px;
+  }
+  header a[aria-label="PetConnect ana sayfa"] img {
+    width: 32px;
+  }
+}
+@media (max-width: 365px) {
+  header a[aria-label="PetConnect ana sayfa"] {
+    font-size: 18px;
+  }
+  header a[aria-label="PetConnect ana sayfa"] img {
+    width: 26px;
+  }
+  header [data-slot="button"] {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .hero-copy [data-slot="button"] {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.form-card {
+  @apply mx-auto my-14 w-[92%] max-w-lg bg-muted rounded-3xl p-6 sm:p-10 text-sm font-semibold;
+}
+.form-card label {
+  display: block;
+}
+.dark .hero-art img {
+  mask-image: none;
+  border-radius: 42% 42% 28px 28px / 48% 48% 28px 28px;
+  filter: brightness(0.88);
+}
+.dark .hero-art .heart {
+  color: #386951;
+}
+.dark .hero-art .rays {
+  left: 16%;
+  top: 4%;
+}
+.hero-copy p {
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .dark .hero-art img {
+    border-radius: 40% 40% 0 0 / 41% 41% 0 0;
+  }
+  .dark .hero-art .rays {
+    left: 12%;
+  }
+}

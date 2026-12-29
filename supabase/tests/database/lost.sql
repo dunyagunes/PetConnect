@@ -1,0 +1,56 @@
+begin;
+set local search_path=public,extensions;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+insert into auth.users(id,raw_user_meta_data)
+select ('af000000-0000-4000-8000-00000000000'||n)::uuid,jsonb_build_object('display_name','TEST '||n) from generate_series(1,3) n;
+set local role authenticated;
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000001';
+insert into lost_found_listings(kind,title,description,city,district,species,latitude,longitude,observed_at,photo_path)
+values ('lost','SQLTestBoncuk','Yeşil gözlü tekir','İstanbul','Kadıköy','Kedi',40.98413,29.03911,now()-interval '1 day',auth.uid()||'/00000000-0000-4000-8000-000000000001.webp');
+select set_config('test.listing',(select id::text from lost_found_listings where author_id=auth.uid()),true);
+set local role anon;
+select is((select count(*) from lost_found_listings where id=current_setting('test.listing')::uuid),0::bigint,'Yayın izni olmadan görünmez');
+select throws_ok('select * from lost_sightings','42501',null,'Ziyaretçi gözlemleri okuyamaz');
+select throws_ok($$select lost_message(current_setting('test.listing')::uuid,'Merhaba')$$,'42501',null,'Ziyaretçi mesaj gönderemez');
+set local role authenticated;
+select throws_ok($$update lost_found_listings set published=true,description='Ara 0532 123 45 67' where id=current_setting('test.listing')::uuid$$,'23514',null,'Telefon yayımlanamaz');
+select throws_ok($$update lost_found_listings set published=true,district='Atatürk Caddesi' where id=current_setting('test.listing')::uuid$$,'23514',null,'Adres yayımlanamaz');
+update lost_found_listings set published=true where id=current_setting('test.listing')::uuid;
+select is((select revision from lost_found_listings where id=current_setting('test.listing')::uuid),2,'Revizyon değişir');
+select throws_ok($$insert into lost_sightings(listing_id,seen_at,latitude,longitude,note) values(current_setting('test.listing')::uuid,now(),40,29,'Gördüm')$$,'42501',null,'Kendi ilanına bildiremez');
+set local role anon;
+select is((select latitude from find_lost('SQLTestBoncuk','istanbul','kadikoy','Kedi','lost',array[40,29,41,30])),40.98,'Bölgesel filtre ve yuvarlama');
+select is((select count(*) from find_lost('SQLTestBoncuk',bounds=>array[39,27,40,28])),0::bigint,'Alan dışı ilan elenir');
+select is((select count(*) from find_lost('SQLTestBoncuk',state=>'found')),0::bigint,'Durum filtresi');
+set local role authenticated;
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000002';
+with changed as (update lost_found_listings set title='Yetkisiz' where id=current_setting('test.listing')::uuid returning id)
+ select is(count(*),0::bigint,'Başkasının ilanını değiştiremez') from changed;
+with removed as (delete from lost_found_listings where id=current_setting('test.listing')::uuid returning id)
+ select is(count(*),0::bigint,'Başkasının ilanını silemez') from removed;
+select throws_ok($$insert into lost_sightings(listing_id,seen_at,latitude,longitude,note) values(current_setting('test.listing')::uuid,now()-interval '2 days',40,29,'Gördüm')$$,'42501',null,'İlan tarihinden önce bildirim yapılamaz');
+insert into lost_sightings(listing_id,seen_at,latitude,longitude,note) values(current_setting('test.listing')::uuid,now(),40.98321,29.04123,'Gördüm');
+select set_config('test.report',(select id::text from lost_sightings where listing_id=current_setting('test.listing')::uuid),true);
+select throws_ok($$insert into lost_sightings(listing_id,seen_at,latitude,longitude,note) values(current_setting('test.listing')::uuid,now(),40,29,'Gördüm')$$,'23505',null,'Aynı bildirim tekrarlanamaz');
+select set_config('test.room',lost_message(current_setting('test.listing')::uuid,'Merhaba')::text,true);
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000003';
+select is((select count(*) from lost_sightings),0::bigint,'Üçüncü kişi gözlemi okuyamaz');
+select is((select count(*) from messages),0::bigint,'Üçüncü kişi özel mesajı okuyamaz');
+select throws_ok($$select lost_message(current_setting('test.listing')::uuid,'Merhaba',current_setting('test.report')::uuid)$$,'42501',null,'Üçüncü kişi gözlemciye yanıt veremez');
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000001';
+select is((select latitude from lost_sightings where id=current_setting('test.report')::uuid),40.98321,'İlan sahibi özel konumu görür');
+select is((select count(*) from notifications where lost_listing_id=current_setting('test.listing')::uuid and kind='sighting'),1::bigint,'Sahibine bildirim gider');
+select is(lost_message(current_setting('test.listing')::uuid,'Teşekkürler',current_setting('test.report')::uuid)::text,current_setting('test.room'),'Yanıt aynı görüşmeye gider');
+update lost_found_listings set status='resolved' where id=current_setting('test.listing')::uuid;
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000002';
+select is((select count(*) from find_lost('SQLTestBoncuk',state=>'resolved') where latitude is null and longitude is null),1::bigint,'Sonuçlanınca konum silinir');
+select throws_ok($$insert into lost_sightings(listing_id,seen_at,latitude,longitude,note) values(current_setting('test.listing')::uuid,now()-interval '1 hour',40,29,'Gördüm')$$,'42501',null,'Sonuçlanan ilana bildirim yapılamaz');
+select throws_ok($$select lost_message(current_setting('test.listing')::uuid,'Merhaba')$$,'42501',null,'Sonuçlanan ilandan yeni mesaj başlatılamaz');
+set local request.jwt.claim.sub='af000000-0000-4000-8000-000000000001';
+delete from lost_found_listings where id=current_setting('test.listing')::uuid;
+reset role;
+select is((select count(*) from lost_sightings where id=current_setting('test.report')::uuid),0::bigint,'İlanla birlikte gözlem silinir');
+select is((select count(*) from notifications where lost_listing_id=current_setting('test.listing')::uuid),0::bigint,'Eski bildirim kaldırılır');
+select * from finish();
+rollback;
